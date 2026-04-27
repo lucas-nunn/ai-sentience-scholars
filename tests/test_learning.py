@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from learning import dirichlet_to_A, init_dirichlet, train, update_dirichlet
+from learning import align_columns, dirichlet_to_A, init_dirichlet, train, update_dirichlet
 from synthetic import generate_us, true_likelihood
 
 
@@ -49,8 +49,53 @@ def test_parameter_recovery():
     result = train(s.astype(float))
     A_final = result["A_history"][-1]
     A_true = true_likelihood(a=0.75)
-    rel_err = np.linalg.norm(A_final - A_true, "fro") / np.linalg.norm(A_true, "fro")
+    A_aligned = align_columns(A_final, A_true)
+    rel_err = np.linalg.norm(A_aligned - A_true, "fro") / np.linalg.norm(A_true, "fro")
     assert rel_err < 0.05, f"relative Frobenius error {rel_err:.4f} >= 0.05"
+
+
+def test_alignment_symmetry():
+    A_true = true_likelihood(a=0.75)
+
+    # (a) idempotence: applying align_columns twice gives the same result
+    rng = np.random.default_rng(0)
+    A_noisy = A_true + 0.01 * rng.standard_normal(A_true.shape)
+    once = align_columns(A_noisy, A_true)
+    twice = align_columns(once, A_true)
+    assert np.array_equal(once, twice), "align_columns is not idempotent"
+
+    # (b) already-aligned matrix is returned unchanged (Frobenius distance preserved)
+    A_close = A_true + 0.001 * rng.standard_normal(A_true.shape)
+    aligned = align_columns(A_close, A_true)
+    assert np.allclose(aligned, A_close), \
+        "align_columns altered an already-aligned matrix"
+    assert np.isclose(
+        np.linalg.norm(aligned - A_true, "fro"),
+        np.linalg.norm(A_close - A_true, "fro"),
+    )
+
+    # (c) align_columns recovers A_true exactly across a representative set
+    # of column permutations (identity, (1,2)-swap, the (3,0,2,1) cycle from
+    # the empirical seed-1 case, and a third non-trivial permutation).
+    test_perms = [
+        (0, 1, 2, 3),  # identity
+        (0, 2, 1, 3),  # (1,2)-swap
+        (3, 0, 2, 1),  # seed-1 case
+        (0, 2, 3, 1),  # seed-3 case
+        (3, 2, 1, 0),  # full reversal
+    ]
+    for perm in test_perms:
+        A_permuted = A_true[:, list(perm)]
+        recovered = align_columns(A_permuted, A_true)
+        assert np.array_equal(recovered, A_true), \
+            f"align_columns failed to recover A_true under permutation {perm}"
+
+    # (d) input is not mutated
+    A_permuted = A_true[:, [3, 0, 2, 1]]
+    A_permuted_before = A_permuted.copy()
+    align_columns(A_permuted, A_true)
+    assert np.array_equal(A_permuted, A_permuted_before), \
+        "align_columns mutated its input"
 
 
 def test_free_energy_decreases():
