@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from decoder import (
     Decoder,
+    IsomuraFristonDecoder,
     ResidualizedGaussianDecoder,
     confusion_matrix_by_trial,
     mean_posterior_by_true_config,
@@ -94,3 +95,21 @@ def test_residualized_gaussian_predict_shapes():
     assert np.all(q_dish >= 1e-6)
     assert decoder.U1_set.size > 0
     assert decoder.U2_set.size > 0
+
+
+def test_isomura_friston_decoder_learning_curve_and_shapes():
+    u, s, x = make_synthetic_spike_data()
+    n_epochs = x.shape[0]
+    gain = np.linspace(0.0, 3.0, n_epochs)
+    x_learning = x.copy()
+    x_learning[:, :16] += np.rint(gain[:, None] * u[:, [0]]).astype(int)
+    x_learning[:, 16:32] += np.rint(gain[:, None] * u[:, [1]]).astype(int)
+
+    decoder = IsomuraFristonDecoder().fit(x_learning, u, s)
+    q_dish = decoder.predict(x_learning, u)
+
+    assert q_dish.shape == (n_epochs, 4)
+    assert np.allclose(q_dish.sum(axis=-1), 1.0)
+    assert np.all(q_dish >= 1e-6)
+    assert decoder.learning_curves_[0, -256:].mean() > decoder.learning_curves_[0, :256].mean()
+    assert decoder.learning_curves_[1, -256:].mean() > decoder.learning_curves_[1, :256].mean()

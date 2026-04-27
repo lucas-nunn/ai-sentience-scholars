@@ -1,4 +1,6 @@
 from __future__ import annotations
+from itertools import permutations
+
 import numpy as np
 from numpy.typing import NDArray
 from inference import posterior
@@ -28,6 +30,25 @@ def update_dirichlet(
     """Update alpha in-place; return alpha for convenience."""
     alpha[np.arange(len(o)), o.astype(int), :] += q_h
     return alpha
+
+
+def align_columns(
+    A_estimated: NDArray[np.float64],
+    A_reference: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Return A_estimated with columns permuted to minimise Frobenius distance
+    to A_reference. With a uniform prior the likelihood is invariant under any
+    permutation of the 4 hidden-config column labels, so we brute-force search
+    all 24 permutations and return the best-matching one."""
+    n_cols = A_estimated.shape[1]
+    best_perm = tuple(range(n_cols))
+    best_dist = np.inf
+    for perm in permutations(range(n_cols)):
+        d = np.linalg.norm(A_estimated[:, list(perm)] - A_reference, "fro")
+        if d < best_dist:
+            best_dist = d
+            best_perm = perm
+    return A_estimated[:, list(best_perm)].copy()
 
 
 def train(
