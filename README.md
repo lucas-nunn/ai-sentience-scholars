@@ -32,7 +32,7 @@ for details, see [full_demo.ipynb](notebooks/full_demo.ipynb)
 - the model must solve the inverse problem: given the 32-bit stimulation pattern, infer which hidden source state caused it
 
 ![channel stimulation probability](figures/01_stimulation_probabilities.png)
-**Figure 4.** Synthetic stimulation statistics for the Isomura-style source-separation task. Two binary hidden sources generate a 32-channel stimulation pattern: channels 0–15 are mostly driven by source \(u_1\), while channels 16–31 are mostly driven by source \(u_2\). The four panels show the empirical stimulation probability for each channel conditioned on the true hidden source configuration.
+**Figure 4.** Synthetic stimulation statistics for the Isomura-style source-separation task. Two binary hidden sources generate a 32-channel stimulation pattern: channels 0–15 are mostly driven by source $u_1$, while channels 16–31 are mostly driven by source $u_2$. The four panels show the empirical stimulation probability for each channel conditioned on the true hidden source configuration.
 
 **model**
 
@@ -55,24 +55,20 @@ for details, see [full_demo.ipynb](notebooks/full_demo.ipynb)
 
 # Conclusion
 
+**thank you for reading!**
+
 _why did I do this?_
 
-- because it is cool, to see if I could, and to learn
+- to see if I could, to learn, and to demonstrate some competence
 
 _where did the idea come from?_
 
-- it was a high uncertainty weighted average of [two sources](https://arxiv.org/abs/2508.06980) of [inspiration](https://cyber.fund/content/noumenal) running between my mind and Claude
-
-_what will come next?_
-
-- this is a vibe-research POC and I will continue to attempt to deepen my understanding of the material at hand and refine the project accordingly
+- it was a low precision weighted average of [two sources](https://arxiv.org/abs/2508.06980) of [inspiration](https://cyber.fund/content/noumenal)
 
 _was this made using LLMs?_
 
 - yes, in the interest of time I entered a multi-day claude code psychosis and am only starting to reintegrate with reality
 
-_does this make sense?_
+_what will come next?_
 
-- I would like it if someone could tell me
-
-**thank you for reading!**
+- this project is a personal learning vehicle; I am actively deepening my understanding of the relevant material and will update it accordingly
